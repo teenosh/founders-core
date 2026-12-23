@@ -1,0 +1,15 @@
+.olx-draft { display:grid; gap:18px; min-width:0; }
+.olx-connection { border:1px solid var(--line-soft); border-radius:10px; padding:14px 16px; background:var(--surface-2); }
+.olx-connection p, .olx-field-note { color:var(--muted); font-size:13px; line-height:1.6; margin:6px 0; }
+.olx-connection a { color:var(--accent); font-size:13px; }
+.olx-draft-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.olx-draft-fields label { display:grid; gap:6px; min-width:0; }
+.olx-draft-fields label>span { color:var(--muted); font-size:13px; }
+.olx-draft-fields input, .olx-draft-fields textarea { width:100%; min-width:0; border:1px solid var(--line); border-radius:7px; padding:10px 12px; background:var(--surface); color:var(--text); }
+.olx-draft-fields textarea { resize:vertical; min-height:240px; line-height:1.6; }
+.olx-draft-fields small { color:var(--muted); font-size:12px; text-align:right; }
+.olx-wide { grid-column:1/-1; }
+.olx-draft-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; }
+.olx-draft-actions a { text-decoration:none; display:inline-flex; align-items:center; }
+.olx-notice { color:var(--green); font-size:13px; }
+@media(max-width:560px) { .olx-draft-fields { grid-template-columns:minmax(0,1fr); } .olx-draft-actions>* { flex:1 1 auto; justify-content:center; } }

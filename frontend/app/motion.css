@@ -1,0 +1,42 @@
+/* Motion never delays clicks, saving or closing. No animation of layout sizes. */
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-item, .primary-button, .secondary-button, .mobile-nav button,
+  .document-tabs button, .section-tabs button, .operation-types button,
+  .pc-build-tabs button, .sale-payment-mode button, .stock-picker button,
+  .studio-stock-card, .appearance-trigger, .workspace-close,
+  input, select, textarea {
+    transition-property: background-color, border-color, color, box-shadow, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+  }
+  /* Only overlay surfaces move: ancestors of fixed dialogs stay untransformed. */
+  .workspace-dialog[open], .inventory-item-modal[open],
+  .modal-backdrop > .modal, .drawer-backdrop > .operation-drawer,
+  .mobile-menu-backdrop > .mobile-menu {
+    animation: founders-surface-in 180ms cubic-bezier(.2, .7, .3, 1);
+  }
+  .workspace-dialog[open]::backdrop, .inventory-item-modal[open]::backdrop {
+    animation: founders-fade-in 140ms ease-out;
+  }
+  .page > .page-heading, .metrics-grid > .metric-card,
+  .studio-shelf > header, .pc-build-card, .stock-picker-results {
+    animation: founders-fade-in 180ms ease-out;
+  }
+  @keyframes founders-surface-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes founders-fade-in { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

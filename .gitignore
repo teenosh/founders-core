@@ -1,0 +1,19 @@
+# Секреты
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Зависимости и артефакты сборки
+**/node_modules/
+backend/target/
+frontend/dist/
+frontend/build/
+*.log
+
+# Редакторы и ОС
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
