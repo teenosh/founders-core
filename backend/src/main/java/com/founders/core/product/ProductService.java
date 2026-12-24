@@ -1,70 +1,98 @@
 package com.founders.core.product;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
+@Transactional(readOnly = true)
 public class ProductService {
 
-    private final Map<Long, ProductDto> storage = new ConcurrentHashMap<>();
-    private final AtomicLong idSequence = new AtomicLong(1);
+    private final ProductRepository productRepository;
 
-    public ProductService() {
-        create(new CreateProductRequest(
-                "Arctic MX-4 (4g)",
-                "Термопаста",
-                TrackingType.BULK,
-                new BigDecimal("10.00")
-        ));
-        create(new CreateProductRequest(
-                "RTX 4070 ASUS Dual",
-                "Видеокарта",
-                TrackingType.SERIALIZED,
-                new BigDecimal("550.00")
-        ));
+    public ProductService(ProductRepository productRepository) {
+        this.productRepository = productRepository;
     }
 
-    public List<ProductDto> findAll() {
-        return List.copyOf(storage.values());
+    public List<ProductDto> findAll(String category, TrackingType trackingType) {
+        Sort sort = Sort.by("id");
+        List<Product> products;
+
+        if (category == null || category.isBlank()) {
+            if (trackingType == null) {
+                products = productRepository.findAll(sort);
+            } else {
+                products = productRepository.findByTrackingType(trackingType, sort);
+            }
+        } else if (trackingType == null){
+            products = productRepository.findByCategoryIgnoreCase(category.trim(), sort);
+        } else {
+            products = productRepository.findByCategoryIgnoreCaseAndTrackingType(category.trim(), trackingType, sort);
+        }
+
+        return products.stream()
+                .map(this::toDto)
+                .toList();
     }
 
     public Optional<ProductDto> findById(Long id) {
-        return Optional.ofNullable(storage.get(id));
+        return productRepository.findById(id)
+                .map(this::toDto);
     }
 
+
+    @Transactional
     public ProductDto create(CreateProductRequest request) {
-        Long id = idSequence.getAndIncrement();
-        ProductDto product = new ProductDto(
-                id,
+        Product product = new Product(
                 request.name(),
                 request.category(),
                 request.trackingType(),
-                request.salePrice()
+                request.salePrice(),
+                request.quantity()
         );
 
-        storage.put(id, product);
-        return  product;
+        Product saved = productRepository.save(product);
+        return toDto(saved);
     }
 
+    @Transactional
     public Optional<ProductDto> update(Long id, CreateProductRequest request) {
-        ProductDto updated = storage.computeIfPresent(id, (existingId, existing) -> new ProductDto(
-                id,
+        return productRepository.findById(id).map(existing -> {existing.updateDetails(
                 request.name(),
                 request.category(),
                 request.trackingType(),
-                request.salePrice()
-        ));
-        return Optional.ofNullable(updated);
+                request.salePrice(),
+                request.quantity()
+        );
+            return toDto(existing);
+        });
+
     }
 
+    @Transactional
     public Optional<ProductDto> delete(Long id) {
-        return Optional.ofNullable(storage.remove(id));
+        return productRepository.findById(id)
+                .map(existing -> {
+                    productRepository.delete(existing);
+                    return toDto(existing);
+                });
     }
+
+
+    private ProductDto toDto(Product product){
+        return new ProductDto(
+                product.getId(),
+                product.getName(),
+                product.getCategory(),
+                product.getTrackingType(),
+                product.getSalePrice(),
+                product.getQuantity(),
+                product.getCreatedAt()
+        );
+    }
+
 
 }

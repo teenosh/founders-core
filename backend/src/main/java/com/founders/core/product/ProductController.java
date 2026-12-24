@@ -3,6 +3,7 @@ package com.founders.core.product;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,8 +19,8 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductDto> getAll() {
-        return productService.findAll();
+    public List<ProductDto> getAll(@RequestParam(required = false) String category, @RequestParam(required = false) TrackingType trackingType) {
+        return productService.findAll(category, trackingType);
     }
 
     @GetMapping("/{id}")
@@ -41,6 +42,7 @@ public class ProductController {
                 .map(ResponseEntity::ok)
                 .orElseGet(()->ResponseEntity.notFound().build());
     }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (productService.delete(id).isEmpty()) {
@@ -48,5 +50,4 @@ public class ProductController {
         }
         return ResponseEntity.noContent().build();
     }
-
 }
