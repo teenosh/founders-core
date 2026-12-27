@@ -21,6 +21,10 @@ spring:
   flyway:
     enabled: true
 
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+
 springdoc:
   swagger-ui:
     enabled: true

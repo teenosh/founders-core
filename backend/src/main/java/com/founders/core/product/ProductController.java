@@ -24,10 +24,8 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProductDto> getById(@PathVariable Long id) {
-        return productService.findById(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public ProductDto getById(@PathVariable Long id) {
+        return productService.findById(id);
     }
 
     @PostMapping
@@ -37,17 +35,13 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProductDto> update(@PathVariable Long id, @Valid @RequestBody CreateProductRequest request) {
-        return productService.update(id, request)
-                .map(ResponseEntity::ok)
-                .orElseGet(()->ResponseEntity.notFound().build());
+    public ProductDto update(@PathVariable Long id, @Valid @RequestBody CreateProductRequest request) {
+        return productService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (productService.delete(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+        productService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

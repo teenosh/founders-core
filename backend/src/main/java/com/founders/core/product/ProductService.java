@@ -1,5 +1,6 @@
 package com.founders.core.product;
 
+import com.founders.core.common.ResourceNotFoundException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,9 +39,10 @@ public class ProductService {
                 .toList();
     }
 
-    public Optional<ProductDto> findById(Long id) {
-        return productRepository.findById(id)
-                .map(this::toDto);
+    public ProductDto findById(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Товар с id=" + id + " не найден"));
+        return toDto(product);
     }
 
 
@@ -59,26 +61,29 @@ public class ProductService {
     }
 
     @Transactional
-    public Optional<ProductDto> update(Long id, CreateProductRequest request) {
-        return productRepository.findById(id).map(existing -> {existing.updateDetails(
+    public ProductDto update(Long id, CreateProductRequest request) {
+        Product existing = productRepository.findById(id)
+                        .orElseThrow(() -> new ResourceNotFoundException("Товар с id=" + id + " не найден"));
+
+        existing.updateDetails(
                 request.name(),
                 request.category(),
                 request.trackingType(),
                 request.salePrice(),
                 request.quantity()
         );
-            return toDto(existing);
-        });
 
+        return toDto(existing);
     }
 
     @Transactional
-    public Optional<ProductDto> delete(Long id) {
-        return productRepository.findById(id)
-                .map(existing -> {
-                    productRepository.delete(existing);
-                    return toDto(existing);
-                });
+    public ProductDto delete(Long id) {
+        Product existing = productRepository.findById(id)
+                        .orElseThrow(() -> new ResourceNotFoundException("Товар с id=" + id + " не найден"));
+
+        productRepository.delete(existing);
+        return toDto(existing);
+
     }
 
 
